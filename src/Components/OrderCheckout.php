@@ -45,7 +45,7 @@ class OrderCheckout extends BaseComponent
             ['index' => 2, 'id' => 'review', 'label' => 'Review', 'active' => true, 'component' => 'Review'],
         ];
 
-        if ($customer->CreditCardOnly == 'Y' && havePermissions(['checkout.allow-credit-card-payment'])) {
+        if (credit_card_only_customer() && havePermissions(['checkout.allow-credit-card-payment'])) {
             switch (config('amplify.payment.default')) {
                 case 'cenpos':
                     $billingTab = ['index' => 3, 'id' => 'billing', 'label' => 'Billing', 'active' => false, 'component' => 'CenposBilling'];

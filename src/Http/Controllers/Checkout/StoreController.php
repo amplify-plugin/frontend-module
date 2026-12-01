@@ -40,7 +40,9 @@ class StoreController extends Controller
             $order = $context->resolved['order']->fresh();
             $order->load(['orderLines', 'orderLines.warehouse', 'orderLines.product', 'orderNotes']);
             $orderInfo = $order->toArray();
-            $orderInfo['credentials'] = $context->payload['payment']['credentials'];
+            // Laravel drops empty nested arrays from validated() data, so an
+            // on-account/skipped payment legitimately has no credentials key.
+            $orderInfo['credentials'] = $context->payload['payment']['credentials'] ?? [];
 
             $response = null;
 

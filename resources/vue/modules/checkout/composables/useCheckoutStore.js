@@ -30,6 +30,8 @@ export const useCheckoutStore = defineStore('checkout', {
             allowRequestQuote: false,
             allowCreateOrderList: false,
             hasShipInstruction: false,
+            creditCardOnly: false,
+            paymentSkipped: false,
             backUrl: window.location.origin,
             orderListTitle: 'Order List',
             purchaseOrder: null, //if object already verified

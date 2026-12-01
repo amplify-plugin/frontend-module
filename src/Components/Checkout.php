@@ -68,11 +68,13 @@ class Checkout extends BaseComponent
             ['id' => 'account', 'label' => 'Account', 'active' => false, 'component' => 'account'],
             ['id' => 'shipping', 'label' => 'Shipping', 'active' => false, 'component' => 'shipping'],
         ];
-//        if ($customer->CreditCardOnly == 'Y' && havePermissions(['checkout.allow-credit-card-payment'])) {
+        // The payment step always renders when a gateway is configured;
+        // customers that are NOT credit card only get a skip option.
         if (config('amplify.payment.default') != 'default') {
             $data['steps'][] = ['id' => 'payment', 'label' => 'Payment', 'active' => false, 'component' => 'payment'];
         }
-//        }
+
+        $data['creditCardOnly'] = customer_check() && credit_card_only_customer();
 
         $data['steps'][] = ['id' => 'review', 'label' => 'Review', 'active' => true, 'component' => 'review'];
 

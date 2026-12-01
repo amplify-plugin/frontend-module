@@ -24,6 +24,10 @@ class CheckoutRequest extends FormRequest
      */
     public function rules(): array
     {
+        // A customer flagged as credit card only must provide a payment token
+        // when placing an order; other payment methods are not allowed.
+        $requiresPaymentToken = $this->input('checkout.type') === 'order' && credit_card_only_customer();
+
         return [
             'amounts' => 'required|array',
             'amounts.subtotal' => 'required|numeric|min:0',
@@ -112,12 +116,16 @@ class CheckoutRequest extends FormRequest
             'payment.zip_code' => 'required|string|min:4',
             'payment.phone' => ['present','string', 'min:10', new PhoneNumberRule],
 
-            'payment.credentials' => 'required|array',
+            // "present" (not "required"): an on-account/skipped payment
+            // legitimately submits an empty credentials object.
+            'payment.credentials' => 'present|array',
             'payment.credentials.card_number' => 'required_if:payment.method,credit_card|string',
             'payment.credentials.card_expiry' => 'required_if:payment.method,credit_card|string|size:4',
             'payment.credentials.card_type' => 'required_if:payment.method,credit_card|string',
             'payment.credentials.card_holder_name' => 'required_if:payment.method,credit_card|string',
-            'payment.credentials.card_token' => 'required_if:payment.method,credit_card|string',
+            'payment.credentials.card_token' => $requiresPaymentToken
+                ? 'required|string'
+                : 'required_if:payment.method,credit_card|string',
 
             'payment.additional' => 'present|array',
             'payment.additional.*.field' => 'required|string',
@@ -130,6 +138,16 @@ class CheckoutRequest extends FormRequest
             'notes.*.subject' => 'required|string',
             'notes.*.note' => 'required|string',
             'notes.*.type' => 'required|string'
+        ];
+    }
+
+    /**
+     * Custom error messages.
+     */
+    public function messages(): array
+    {
+        return [
+            'payment.credentials.card_token.required' => 'This account is set to credit card payments only. A valid payment method is required to place the order.',
         ];
     }
 }

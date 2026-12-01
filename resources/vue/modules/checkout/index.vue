@@ -57,6 +57,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  creditCardOnly: {
+    type: Boolean,
+    default: false,
+  },
   backToShoppingUrl: {
     type: String,
     default: () => {

@@ -31,6 +31,7 @@ export default {
         this.allowRequestQuote = props.allowRequestQuote ?? false;
         this.allowCreateOrderList = props.createFavouriteFromCart ?? false;
         this.allowChooseBilling = props.allowChooseBilling ?? false;
+        this.creditCardOnly = props.creditCardOnly ?? false;
         this.hasShipInstruction = props.hasShipInstruction ?? false;
         this.orderListTitle = props.orderListTitle ?? 'Order List';
         this.backUrl = props.backToShoppingUrl ?? null;
@@ -207,6 +208,11 @@ export default {
                 return this.validateShippingAddress();
 
             case 'payment':
+                // Skipped payment (on account) requires no credentials.
+                if (this.paymentSkipped) {
+                    return true;
+                }
+
                 if (['aptean'].includes(this.payment.driver)) {
                     return false;
                 }
@@ -512,6 +518,25 @@ export default {
 
     selectPaymentMethod(method) {
         this.payment.method = method;
+
+        // Choosing an explicit payment method cancels a previous skip.
+        if (method !== 'on_account') {
+            this.paymentSkipped = false;
+        }
+    },
+
+    /**
+     * Place the order on account without a payment token.
+     * Only offered to customers that are not credit card only; the
+     * server independently enforces the same rule.
+     */
+    skipPayment() {
+        this.paymentSkipped = true;
+        this.payment.method = 'on_account';
+        this.payment.credentials = {};
+        this.validationError = '';
+
+        this.goNext(true);
     },
 
     fillPaymentGateway(data) {
