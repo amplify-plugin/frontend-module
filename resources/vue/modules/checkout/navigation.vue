@@ -36,7 +36,7 @@ function handleCreateOrderList() {
         <span class="hidden-xs-down">&nbsp;{{ `Create ${store.orderListTitle}` }}</span>
       </button>
     </div>
-    <div class="column d-flex justify-content-end align-items-center">
+    <div class="column">
       <button type="button"
               class="btn btn-outline-secondary"
               style="margin-right: 12px;"
