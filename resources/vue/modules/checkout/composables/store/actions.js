@@ -902,7 +902,11 @@ export default {
                 state: this.payment.state,
                 zip_code: this.payment.zipCode,
                 country: this.payment.country,
-                phone: this.payment.phone,
+                // payment.phone is seeded once at init from the contact record;
+                // when the contact has no phone on file and the user types one
+                // in the Account step, the seed stays stale (or null). The
+                // account phone is the source of truth for the billing phone.
+                phone: this.account.phone,
                 additional: this.payment.additional,
             },
             notes: (this.review?.notes ?? '').toString().trim() !== ''

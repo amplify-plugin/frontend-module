@@ -205,7 +205,7 @@ async function captureCreditCard() {
         emailAddress: store.account.email,
         recurring: false,
         phoneCountryCode: store.payment.country === 'US' ? '+1' : '',
-        phoneNumber: store.payment.phone.replace(/\D/g, ""),
+        phoneNumber: (store.account.phone ?? store.payment.phone ?? '').replace(/\D/g, ""),
       },
       {
         accountId: config.account_id,
