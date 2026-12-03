@@ -3,7 +3,7 @@
 
         <x-product.product-gallery class="col-md-4 col-12" :image="$product?->product_image">
             <x-slot:before>
-                @if(!$product->in_stock)
+                @if($product->in_stock)
                     <div class="product-badge product-start text-white bg-success"
                          data-toggle="tooltip" title="Inventory Status">
                         <i class="icon-circle-check" style="margin-top: -3px"></i> In Stock

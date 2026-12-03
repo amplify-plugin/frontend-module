@@ -1,6 +1,6 @@
 @if($productView =='list')
     <x-product.main-image :product="$product" :seo-path="$seoPath" :wrap-link="true">
-        @if(!$product->in_stock)
+        @if($product->in_stock)
             <div class="product-badge product-start text-white bg-success"
                  data-toggle="tooltip" title="Inventory Status">
                 <i class="icon-circle-check" style="margin-top: -3px"></i> In Stock
@@ -91,7 +91,7 @@
     </div>
 @else
     <x-product.main-image :product="$product" :seo-path="$seoPath" :wrap-link="true">
-        @if(!$product->in_stock)
+        @if($product->in_stock)
             <div class="product-badge product-start text-white bg-success"
                  data-toggle="tooltip" title="Inventory Status">
                 <i class="icon-circle-check" style="margin-top: -3px"></i> In Stock
