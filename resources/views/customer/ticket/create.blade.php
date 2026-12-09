@@ -32,7 +32,7 @@
                     <div class="form-group col-12">
                         <label aria-label="Subject">Subject<span class="text-danger font-weight-bold">*</span></label>
                         <input class="form-control" aria-label="Subject" id="subject" name="subject" type="text"
-                            value="{{ old('subject') }}" placeholder="Write ticket subject.">
+                            value="{{ old('subject') }}" placeholder="Write ticket subject." required>
                         @error('subject')
                             <small class="text-danger">
                                 {{ $message }}
@@ -43,7 +43,7 @@
                     <div class="form-group col-md-6">
                         <label for="departments_name_id">Department<span
                                 class="text-danger font-weight-bold">*</span></label>
-                        <select class="form-control" id="departments_name_id" name="departments_name_id">
+                        <select class="form-control" id="departments_name_id" name="departments_name_id" required>
                             <option value="">Select department</option>
                             @foreach ($ticket_departments ?? collect() as $department)
                                 <option value="{{ $department->id }}" @if (old('departments_name_id') == $department->id) selected @endif>
@@ -59,7 +59,7 @@
 
                     <div class="form-group col-md-6">
                         <label for="priority">Priority<span class="text-danger font-weight-bold">*</span></label>
-                        <select class="form-control" id="priority" name="priority">
+                        <select class="form-control" id="priority" name="priority" required>
                             @foreach ($priorities ?? collect([]) as $key => $priority)
                                 <option value="{{ $priority }}" @if (old('priority') == $priority) selected @endif>
                                     {{ $key }}</option>
@@ -74,7 +74,7 @@
 
                     <div class="form-group col-md-12 mb-3">
                         <label aria-label="Message">Message<span class="text-danger font-weight-bold">*</span></label>
-                        <textarea class="form-control" aria-label="Message" id="my-editor" id="message" name="message">{!! old('message', '') !!}</textarea>
+                        <textarea class="form-control" aria-label="Message" id="my-editor" name="message">{!! old('message', '') !!}</textarea>
                         @error('message')
                             <small class="text-danger">
                                 {{ $message }}
