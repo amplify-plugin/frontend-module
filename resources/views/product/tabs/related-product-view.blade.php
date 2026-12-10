@@ -80,7 +80,7 @@
 
                                 {{--                            availability / price column (always rendered in third position)--}}
                                 <div class="spec-column" style="min-width:200px;">
-                                    <div class="text-nowrap">Available Qyt :</div>
+                                    <div class="text-nowrap">Available:</div>
                                     <div class="font-roboto text-nowrap">
                                         @if ($rp->assembled)
                                             Assembled Item
