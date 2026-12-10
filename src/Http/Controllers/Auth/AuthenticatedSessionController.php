@@ -25,6 +25,8 @@ class AuthenticatedSessionController extends Controller
      */
     public function login(): string
     {
+        abort(500);
+
         $this->loadPageByType('login');
 
         return $this->render();

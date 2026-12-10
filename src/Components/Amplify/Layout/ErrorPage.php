@@ -17,17 +17,9 @@ class ErrorPage extends BaseComponent
         render as dynamicRender;
     }
 
-    public function __construct(public string $pageTitle)
+    public function __construct(public string $pageTitle = 'Error')
     {
         parent::__construct();
-    }
-
-    /**
-     * Whether the component should be rendered
-     */
-    public function shouldRender(): bool
-    {
-        return true;
     }
 
     /**
@@ -35,8 +27,7 @@ class ErrorPage extends BaseComponent
      */
     public function render(): View|Closure|string
     {
-        return function (array $data) {
-
+        return function ($data) {
             store()->dynamicPageModel = new Page([
                 'styles' => '',
                 'content' => (string) $data['slot'],
