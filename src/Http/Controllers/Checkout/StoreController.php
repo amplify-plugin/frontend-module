@@ -83,6 +83,8 @@ class StoreController extends Controller
                 ]);
             }
 
+            $cart = $context->payload['cart'];
+
             return $this->apiResponse(true, "Thank you for your {$orderType}. Your {$orderType} number is {$response->OrderNumber}.", 200, [
                 'redirect_to' => match ($orderType) {
                     'order' => route('frontend.orders.show', [$response->OrderNumber, 'suffix' => $response->OrderSuffix]),
