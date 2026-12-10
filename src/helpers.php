@@ -151,3 +151,23 @@ if (! function_exists('customerCartUrl')) {
         }
     }
 }
+
+if (! function_exists('error_title')) {
+    function error_title(string $error): string
+    {
+        return trans(match ($error) {
+            '400' => 'Bad Request',
+            '401' => 'Unauthorized',
+            '402' => 'Payment Required',
+            '403' => 'Access Forbidden',
+            '404' => 'Not Found',
+            '405' => 'Method Not Allowed',
+            '408' => 'Request Time-out',
+            '419' => 'Page Expired',
+            '429' => 'Too Many Requests',
+            '500' => 'Internal Server Error',
+            '503' => 'Service Unavailable',
+            default => "Error {$error}"
+        });
+    }
+}

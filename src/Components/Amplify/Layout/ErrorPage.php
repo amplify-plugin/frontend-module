@@ -14,10 +14,10 @@ use Illuminate\Contracts\View\View;
 class ErrorPage extends BaseComponent
 {
     use HasDynamicPage {
-        render as dynamicRender;
+        render as renderPage;
     }
 
-    public function __construct(public string $pageTitle = 'Error')
+    public function __construct(public string $errorNumber = '500')
     {
         parent::__construct();
     }
@@ -33,13 +33,14 @@ class ErrorPage extends BaseComponent
                 'content' => (string) $data['slot'],
                 'meta_tags' => [],
                 'has_footer' => true,
-                'name' => $this->pageTitle,
+                'name' => error_title($this->errorNumber),
                 'page_type' => 'static',
                 'created_at' => now(),
                 'updated_at' => now(),
+                'error' => true,
             ]);
 
-            return $this->dynamicRender();
+            return $this->renderPage();
         };
     }
 }
