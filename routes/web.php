@@ -353,4 +353,4 @@ Route::post('product-compare', ProductCompareController::class)->name('product-c
 
 Route::get('/{slug?}', DynamicPageLoadController::class)
     ->name('dynamic-route')
-    ->where('slug', '^(?!admin(?:/|$)|sayt(?:/|$)|api(?:/|$)|telescope(?:/|$)|_debugbar(?:/|$)|wishlist(?:/|$)).*');
+    ->where('slug', '^(?!(?:admin|captcha|sayt|api|telescope|_debugbar|wishlist)(?:/|$)).*');
