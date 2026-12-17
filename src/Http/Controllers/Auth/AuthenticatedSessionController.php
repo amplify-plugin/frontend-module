@@ -5,6 +5,7 @@ namespace Amplify\Frontend\Http\Controllers\Auth;
 use Amplify\Frontend\Events\ContactLoggedIn;
 use Amplify\Frontend\Events\ContactLoggedOut;
 use Amplify\Frontend\Helpers\CustomerHelper;
+use Amplify\Frontend\Http\Controllers\CustomerSelectionController;
 use Amplify\Frontend\Http\Requests\Auth\LoginRequest;
 use Amplify\Frontend\Traits\HasDynamicPage;
 use Amplify\System\Backend\Models\Contact;
@@ -94,6 +95,12 @@ class AuthenticatedSessionController extends Controller
             return redirect()
                 ->route('frontend.force-reset-password')
                 ->with('warning', __('Please reset your password to continue.'));
+        }
+
+        if (CustomerSelectionController::needsCustomerSelection($account)) {
+            return redirect()
+                ->route('frontend.customer-selection.index')
+                ->with('warning', __('Please select a customer to continue.'));
         }
 
         return redirect()

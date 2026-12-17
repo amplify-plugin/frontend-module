@@ -2,6 +2,7 @@
 
 namespace Amplify\Frontend\Http\Controllers\Checkout;
 
+use Amplify\Frontend\Http\Middlewares\EnsureCustomerSelected;
 use Amplify\Frontend\Traits\HasDynamicPage;
 use Illuminate\Routing\Controller;
 
@@ -17,7 +18,7 @@ class IndexController extends Controller
                 session('customer.intended', route('frontend.checkout'));
             }
 
-            $this->middleware('customers');
+            $this->middleware(['customers', EnsureCustomerSelected::class]);
         }
     }
 

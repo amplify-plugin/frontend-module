@@ -25,6 +25,8 @@ use Amplify\Frontend\Http\Controllers\CampaignController;
 use Amplify\Frontend\Http\Controllers\CartController;
 use Amplify\Frontend\Http\Controllers\ContactLoginController;
 use Amplify\Frontend\Http\Controllers\CustomerPartNumberController;
+use Amplify\Frontend\Http\Controllers\CustomerSelectionController;
+use Amplify\Frontend\Http\Middlewares\EnsureCustomerSelected;
 use Amplify\Frontend\Http\Controllers\DashboardController;
 use Amplify\Frontend\Http\Controllers\DraftController;
 use Amplify\Frontend\Http\Controllers\DynamicPageLoadController;
@@ -209,7 +211,7 @@ Route::middleware('guest:customer')->group(function () {
 | Only Authenticated
 |--------------------------------------------------------------------------
 */
-Route::group(['middleware' => ['customers', CustomerDefaultValues::class]], function () {
+Route::group(['middleware' => ['customers', EnsureCustomerSelected::class, CustomerDefaultValues::class]], function () {
 
     /*
     |--------------------------------------------------------------------------
@@ -240,6 +242,11 @@ Route::group(['middleware' => ['customers', CustomerDefaultValues::class]], func
     Route::prefix('switch-account')->controller(\Amplify\Frontend\Http\Controllers\SwitchAccountController::class)->group(function () {
         Route::get('/', 'index')->name('switch-account.index');
         Route::put('/', 'update')->name('switch-account.update');
+    });
+
+    Route::prefix('select-customer')->controller(CustomerSelectionController::class)->name('customer-selection.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'select')->name('select');
     });
 
     Route::resource('contacts', \Amplify\Frontend\Http\Controllers\ContactController::class);

@@ -3,6 +3,7 @@
 namespace Amplify\Frontend\Http\Controllers\Checkout;
 
 use Amplify\ErpApi\Facades\ErpApi;
+use Amplify\Frontend\Http\Middlewares\EnsureCustomerSelected;
 use Amplify\Frontend\Http\Requests\CheckoutRequest;
 use Amplify\Frontend\Traits\HasDynamicPage;
 use Amplify\System\Backend\Models\CustomerOrder;
@@ -22,7 +23,7 @@ class StoreController extends Controller
     {
         if (!config('amplify.frontend.guest_checkout')) {
 
-            $this->middleware('customers');
+            $this->middleware(['customers', EnsureCustomerSelected::class]);
         }
     }
 
