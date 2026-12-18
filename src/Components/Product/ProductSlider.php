@@ -26,7 +26,7 @@ class ProductSlider extends BaseComponent
 
     public $seopath;
     protected ProductPriceAvailabilityCollection $productPriceAvailability;
-    
+
     /**
      * Create a new component instance.
      * @throws \ErrorException
@@ -62,6 +62,10 @@ class ProductSlider extends BaseComponent
      */
     public function shouldRender(): bool
     {
+        if (config('amplify.sayt.enabled')) {
+            return true;
+        }
+
         return $this->products->isNotEmpty();
     }
 
@@ -76,7 +80,7 @@ class ProductSlider extends BaseComponent
     /**
      * @throws \ErrorException
      */
-    public function prepareData()
+    public function prepareData(): void
     {
         $merchandisingZone = MerchandisingZone::find($this->merchandisingZone);
 
