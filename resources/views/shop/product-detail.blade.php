@@ -80,11 +80,7 @@
                 @endif
             </div>
 
-            @if(!empty($product->ship_restriction))
-                <p class="mb-2">
-                    {!! $product->ship_restriction ?? '' !!}
-                </p>
-            @endif
+            <p @class(['d-none' => empty($product->ship_restriction), 'mb-2']) >{!! $product->ship_restriction ?? '' !!}</p>
 
             <x-product.short-description :content="$product->short_description ?? ''" :lines="3" class="py-2"/>
 
@@ -109,24 +105,23 @@
             {!! $middle ?? null !!}
 
             <div class="d-grid d-md-flex justify-content-end gap-2 product-card border-0 p-0">
-                @if(!empty($product->ERP->FutureReceiptDetails))
-
+                @if($product->ERP?->QtyBreakExist)
                     <table class="table table-bordered table-hover table-sm">
                         <thead>
                         <tr>
-                            <th colspan="2" class="text-center">Future Availability</th>
-                        </tr>
-                        <tr>
-                            <th>Date</th>
-                            <th>Available By Date</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
                         </tr>
                         </thead>
                         <tbody>
-                        @foreach($product->ERP->FutureReceiptDetails as $entry)
-                            <tr>
-                                <th>{{ \Carbon\CarbonImmutable::parse($entry['schDeliveryDate'])->format('d M Y') }}</th>
-                                <td class="text-center">{{ $entry['openQty'] ?? null }}</td>
-                            </tr>
+                        @foreach(range(1,9) as $entry)
+                            @php $qtyKey = "QtyBreak_{$entry}"; $priceKey = "QtyPrice_{$entry}";@endphp
+                            @if(!empty($product->ERP?->{$qtyKey}))
+                                <tr>
+                                    <th>{{ $product->ERP?->{$qtyKey} }}</th>
+                                    <td class="text-right">{{ currency_format($product->ERP?->{$priceKey}) }}</td>
+                                </tr>
+                            @endif
                         @endforeach
                         </tbody>
                     </table>
