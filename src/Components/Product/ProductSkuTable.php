@@ -3,31 +3,26 @@
 namespace Amplify\Frontend\Components\Product;
 
 use Amplify\Frontend\Abstracts\BaseComponent;
+use Amplify\System\Backend\Models\Product;
+use Amplify\System\Marketing\Models\CampaignProduct;
+use Amplify\System\Sayt\Classes\ItemRow;
 use Closure;
 use Illuminate\Contracts\View\View;
-use Illuminate\View\Component;
 
 /**
  * @class ProductSkuTable
  */
 class ProductSkuTable extends BaseComponent
 {
-    private $Product;
-
-    private Component $component;
-
     /**
      * Create a new component instance.
      */
     public function __construct(
-        $product,
-        public bool $qtyConfig = true,
-        public bool $isFavButtonShow = false,
-        public bool $displayProductCode = false,
-        public ?string $seoPath = ''
-    ) {
+        public Product|ItemRow $product,
+        public ?string         $seoPath = ''
+    )
+    {
         parent::__construct();
-        $this->Product = $product;
     }
 
     /**
@@ -43,39 +38,58 @@ class ProductSkuTable extends BaseComponent
      */
     public function render(): View|Closure|string
     {
-        $class = match (config('amplify.client_code')) {
-            'RHS' => \Amplify\Frontend\Components\Client\Rhsparts\Product\ProductSkuTable::class,
-            'ACT' => \Amplify\Frontend\Components\Client\CalTool\Product\ProductSkuTable::class,
-            default => \Amplify\Frontend\Components\Client\Demo\Product\ProductSkuTable::class,
-        };
+//        $hasPermission = customer(true)?->canAny(['favorites.manage-global-list', 'favorites.manage-personal-list']) ?? false;
+        $campaign_id = request('campaign');
+        $productCodes = [];
+        $productIds = [];
 
-        $this->component = new $class(
-            $this->Product,
-            $this->qtyConfig,
-            $this->seoPath
-        );
-        $this->component->attributes = $this->attributes;
+        foreach (($this->product?->Sku_List ?? []) as $index => $item) {
+            $productCodes[] = $item[1];
+            $productIds[] = explode('-', $item[0])[1];
+        }
 
-        return $this->component->render();
+        $skus = Product::with('attributes', 'productImage')->whereIn('id', array_unique($productIds))->get();
+
+        /*if (config('amplify.basic.enable_guest_pricing')) {
+
+            $erpProductDetails = \ErpApi::getProductPriceAvailability([
+                'warehouse' => customer()->warehouse->code ?? '',
+                'items' => $productCodes,
+            ]);
+
+            $skus?->each(function ($product) use ($erpProductDetails, $campaign_id) {
+                $product->ERP = $erpProductDetails->first(function ($item) use ($product) {
+                    return trim($item->ItemNumber) == trim($product->product_code);
+                });
+
+                if ($campaign_id) {
+                    $product->campaignProduct = CampaignProduct::where([
+                        'product_id' => $product->id,
+                        'campaign_id' => $campaign_id,
+                    ])->first();
+                }
+
+                if (customer_check()) {
+                    $this->productExistOnFavorite($product->id, $product);
+                }
+            });
+        }
+
+        return view('widget::shop.product-skus', [
+            'seoPath' => $this->seoPath,
+            'skus' => $skus,
+        ]);*/
+
+        return 'pending';
     }
 
-    public function allowDisplayProductCode(): bool
+    private function productExistOnFavorite($id, &$product): void
     {
-        return (bool) $this->displayProductCode;
-    }
-
-    public function allowFavourites(): bool
-    {
-        return (bool) $this->isFavButtonShow;
-    }
-
-    public function allowAddToCart()
-    {
-        return config('amplify.frontend.guest_checkout') || customer_check() || customer(true)?->can('shop.add-to-cart');
-    }
-
-    public function isShowMultipleWarehouse(): bool
-    {
-        return erp()->allowMultiWarehouse() && havePermissions(['checkout.choose-warehouse']);
+        foreach ($this->orderList ?? [] as $orderList) {
+            if ($item = $orderList->orderListItems->firstWhere('product_id', $id)) {
+                $product->exists_in_favorite = true;
+                $product->favorite_list_id = $item->id;
+            }
+        }
     }
 }

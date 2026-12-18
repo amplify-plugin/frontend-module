@@ -129,10 +129,14 @@ class ProductDetail extends BaseComponent
 
         store()->offsetSet('productPaginate', [$Product]);
 
+        $eaAttributes = $easSearchData->hasAttributes() ? $easSearchData->getAttributes() : [];
+
+
+
         return view('widget::shop.product-detail', [
             'product' => $Product,
             'customer' => $erpCustomer,
-            'eaAttributes' => $easSearchData->hasAttributes() ? $easSearchData->getAttributes() : [],
+            'eaAttributes' => $eaAttributes,
         ]);
     }
 

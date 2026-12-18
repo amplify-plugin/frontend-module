@@ -23,26 +23,26 @@
                     <h3 class="product-title">{{ $product->Product_Name ?? '' }}</h3>
                 </div>
                 <x-product-manufacture-image
-                        :product="$product"
-                        class="tag"
-                        title="Brand"
-                        attribute="Brands"
-                        data-toggle="tooltip"/>
+                    :product="$product"
+                    class="tag"
+                    title="Brand"
+                    attribute="Brands"
+                    data-toggle="tooltip"/>
             </div>
             <x-product.price
-                    element="div"
-                    class="w-100 product-price d-flex"
-                    :product="$product"
-                    :value="$product->ERP?->Price"
-                    :uom="$product->ERP?->UnitOfMeasure ?? 'EA'"
-                    :std-price="$product->Msrp?->toFloat()"/>
+                element="div"
+                class="w-100 product-price d-flex"
+                :product="$product"
+                :value="$product->ERP?->Price"
+                :uom="$product->ERP?->UnitOfMeasure ?? 'EA'"
+                :std-price="$product->Msrp?->toFloat()"/>
 
             <div class="widget-tags mb-2">
                 @if($product->total_quantity_available > 1)
                     <x-product.availability
-                            :product="$product" :value="$product->total_quantity_available"
-                            data-toggle="tooltip" title="Quantity Available"
-                            element="a" class="tag">
+                        :product="$product" :value="$product->total_quantity_available"
+                        data-toggle="tooltip" title="Quantity Available"
+                        element="a" class="tag">
                         <x-slot:prefix>
                             <i class="icon-layers font-weight-bold" style="margin-top: -3px"></i>
                         </x-slot:prefix>
@@ -138,9 +138,9 @@
 
             {!! $after ?? null !!}
         </div>
-    </div>
-    <x-product.information-tabs
-            class="w-100 mt-3"
+
+        <x-product.information-tabs
+            class="col-12 mt-3"
             :product="$product"
             :header-class="''"
             :tabs="[
@@ -151,4 +151,5 @@
                 'document',
                 'related-products' => ['label' => 'Related'],
             ]"/>
+    </div>
 </div>
