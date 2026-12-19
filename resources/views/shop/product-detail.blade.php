@@ -104,7 +104,7 @@
 
             {!! $middle ?? null !!}
 
-            <div class="d-grid d-md-flex justify-content-end gap-2 product-card border-0 p-0">
+            <div class="d-grid d-md-flex justify-content-end gap-2 product-card border-0 p-0 align-items-baseline">
                 @if($product->ERP?->QtyBreakExist)
                     <table class="table table-bordered table-hover table-sm">
                         <thead>
