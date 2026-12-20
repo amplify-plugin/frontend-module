@@ -31,11 +31,31 @@ class QuickAction extends BaseComponent
     }
 
     /**
-     * Whether the component should be rendered
+     * Whether the component should be rendered.
+     *
+     * The widget only appears on the product detail page, so it renders
+     * nothing when adding to cart is not available for the current visitor:
+     * guests follow the guest_add_to_cart configuration, a multi-customer
+     * contact must select a customer first, and a contact always needs the
+     * cart.add permission. Master products keep their View Details link.
      */
     public function shouldRender(): bool
     {
-        return true;
+        if ($this->isMasterProduct($this->product)) {
+            return true;
+        }
+
+        if (! customer_check()) {
+            return (bool) config('amplify.frontend.guest_add_to_cart', false);
+        }
+
+        $contact = customer(true);
+
+        if (\Amplify\Frontend\Http\Controllers\CustomerSelectionController::needsCustomerSelection($contact)) {
+            return false;
+        }
+
+        return haveAnyPermissions(['cart.add']);
     }
 
     /**
