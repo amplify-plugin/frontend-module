@@ -81,6 +81,20 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
+        /*
+         * A session expiry does not dispatch ContactLoggedOut, so a stale
+         * active customer could survive. Every fresh login of a contact who
+         * is enrolled in multi-customer management must start without a
+         * previously selected customer.
+         */
+        if (config('amplify.basic.enable_multi_customer_manage', false)
+            && ! empty($account->customer_group_id)
+            && $account->active_customer_id !== null) {
+            $account->active_customer_id = null;
+
+            $account->save();
+        }
+
         session('impersonate', false);
 
         event(new ContactLoggedIn($account, $guestCart));
