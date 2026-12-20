@@ -194,6 +194,10 @@ class ProductList extends BaseComponent
             return (bool) config('amplify.frontend.guest_add_to_cart', false);
         }
 
+        if (\Amplify\Frontend\Http\Controllers\CustomerSelectionController::needsCustomerSelection(customer(true))) {
+            return false;
+        }
+
         if ($this->showCartButton) {
             return true;
         }

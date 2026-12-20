@@ -33,15 +33,18 @@ class QuickAction extends BaseComponent
     /**
      * Whether the component should be rendered.
      *
-     * The widget only appears on the product detail page, so it renders
+     * On list/grid contexts the widget always renders: the view falls back
+     * to the caller supplied allow-add-to-cart flag and shows a meaningful
+     * View Details link. On the product detail page (product view "single")
+     * a View Details link would be self-referential, so the widget renders
      * nothing when adding to cart is not available for the current visitor:
      * guests follow the guest_add_to_cart configuration, a multi-customer
-     * contact must select a customer first, and a contact always needs the
-     * cart.add permission. Master products keep their View Details link.
+     * contact must select a customer first, and a contact needs the
+     * cart.add permission.
      */
     public function shouldRender(): bool
     {
-        if ($this->isMasterProduct($this->product)) {
+        if ($this->isMasterProduct($this->product) || $this->productView !== 'single') {
             return true;
         }
 
