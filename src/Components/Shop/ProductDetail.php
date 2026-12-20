@@ -120,6 +120,7 @@ class ProductDetail extends BaseComponent
 
             $Product->min_order_qty = $dbProduct->min_order_qty;
             $Product->qty_interval = $dbProduct->qty_interval;
+            $Product->pack_size = $dbProduct->pack_size;
             $Product->allow_back_order = $dbProduct->allow_back_order ?? false;
         }
 
@@ -131,6 +132,7 @@ class ProductDetail extends BaseComponent
         $Product->brand_name = $dbProduct->brand_name;
         $Product->min_order_qty = $Product->ERP->MinOrderQuantity ?? $dbProduct->min_order_qty;
         $Product->qty_interval = $Product->ERP->QuantityInterval ?? $dbProduct->qty_interval;
+        $Product->pack_size = $Product->ERP->QuantityInterval ?? $dbProduct->pack_size;
         $Product->allow_back_order = $Product->ERP->AllowBackOrder ?? $dbProduct->allow_back_order ?? false;
 //        $Product->default_document = $dbProduct->default_document_type ?? null;
         $Product->assembled = $dbProduct->vendornum == 3160;

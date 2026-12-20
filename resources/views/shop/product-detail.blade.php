@@ -64,10 +64,10 @@
                     </a>
                 @endif
 
-                @if(!empty($product->qty_interval) &&$product->qty_interval > 1)
+                @if(!empty($product->pack_size) &&$product->pack_size > 1)
                     <a href="#" class="tag"
                        data-toggle="tooltip" title="Pack Size">
-                        {{ number_format($product->qty_interval) }}/Pack
+                        {{ number_format($product->pack_size) }}/Pack
                     </a>
                 @endif
 

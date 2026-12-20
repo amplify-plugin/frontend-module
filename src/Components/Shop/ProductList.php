@@ -98,6 +98,7 @@ class ProductList extends BaseComponent
             $product->ERP->StandardPrice = $dbProduct->msrp;
             $product->ERP->ExtendedPrice = $dbProduct->selling_price;
             $product->min_order_qty = $dbProduct->min_order_qty;
+            $product->pack_size = $dbProduct->pack_size;
             $product->qty_interval = $dbProduct->qty_interval;
             $product->allow_back_order = $dbProduct->allow_back_order ?? false;
             $product->short_description = $dbProduct->short_description ?? null;
@@ -147,6 +148,7 @@ class ProductList extends BaseComponent
                     $ownProduct = $dbProducts->firstWhere('id', '=', $product->Amplify_Id);
                     $product->min_order_qty = $product->ERP->MinOrderQuantity ?? $ownProduct->min_order_qty;
                     $product->qty_interval = $product->ERP->QuantityInterval ?? $ownProduct->qty_interval;
+                    $product->pack_size = $product->ERP->PackSize ?? $ownProduct->pack_size;
                     $product->allow_back_order = $product->ERP->AllowBackOrder ?? $ownProduct->allow_back_order ?? false;
                 });
 
