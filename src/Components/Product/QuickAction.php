@@ -31,11 +31,34 @@ class QuickAction extends BaseComponent
     }
 
     /**
-     * Whether the component should be rendered
+     * Whether the component should be rendered.
+     *
+     * On list/grid contexts the widget always renders: the view falls back
+     * to the caller supplied allow-add-to-cart flag and shows a meaningful
+     * View Details link. On the product detail page (product view "single")
+     * a View Details link would be self-referential, so the widget renders
+     * nothing when adding to cart is not available for the current visitor:
+     * guests follow the guest_add_to_cart configuration, a multi-customer
+     * contact must select a customer first, and a contact needs the
+     * cart.add permission.
      */
     public function shouldRender(): bool
     {
-        return true;
+        if ($this->isMasterProduct($this->product) || $this->productView !== 'single') {
+            return true;
+        }
+
+        if (! customer_check()) {
+            return (bool) config('amplify.frontend.guest_add_to_cart', false);
+        }
+
+        $contact = customer(true);
+
+        if (\Amplify\Frontend\Http\Controllers\CustomerSelectionController::needsCustomerSelection($contact)) {
+            return false;
+        }
+
+        return haveAnyPermissions(['cart.add']);
     }
 
     /**

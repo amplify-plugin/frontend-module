@@ -100,7 +100,7 @@
                             </div>
                         </div>
                         <div class="product-buttons">
-                            <x-product.quick-action :product="$product" class="d-grid gap-2"/>
+                            <x-product.quick-action :product="$product" :allow-add-to-cart="customer_check() ? haveAnyPermissions(['cart.add']) : (bool) config('amplify.frontend.guest_add_to_cart')" class="d-grid gap-2"/>
                         </div>
                     </div>
 
