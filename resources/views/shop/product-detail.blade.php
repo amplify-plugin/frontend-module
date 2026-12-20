@@ -132,7 +132,7 @@
                     </table>
                 @endif
                 <div class="product-buttons">
-                    <x-product.quick-action :product="$product"/>
+                    <x-product.quick-action :product="$product" :allow-add-to-cart="$canAddToCart($product)"/>
                 </div>
             </div>
 
