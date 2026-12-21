@@ -191,7 +191,7 @@ trait HasDynamicPage
         ];
 
         if (file_exists(public_path('assets/css/custom.css'))) {
-            $customStyles[] = asset('assets/css/custom.css');
+            $customStyles[] = asset('assets/css/custom.css?id='.time());
         }
 
         push_css($customStyles, 'custom-style');
