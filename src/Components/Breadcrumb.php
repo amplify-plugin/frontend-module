@@ -95,7 +95,13 @@ class Breadcrumb extends BaseComponent
      */
     public function homeUrl()
     {
-        return config('amplify.cms.brand_logo_url', route('frontend.index'));
+        $logoUrl = config('amplify.cms.brand_logo_url');
+
+        if(!empty($logoUrl)) {
+            return $logoUrl;
+        }
+        
+        return frontendHomeURL();
     }
 
     protected function loadDynamicPageBreadcrumbs(?Page $page = null): void
