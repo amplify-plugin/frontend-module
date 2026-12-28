@@ -163,6 +163,9 @@
                  data-send-url="{{ route('frontend.tickets.messages.store', $threadMsg->id) }}">
             <!-- Chat Header -->
             <header class="px-4 py-3 border-bottom bg-white sticky-top">
+                <a href="{{ route('frontend.tickets.index') }}" class="d-inline-flex align-items-center text-decoration-none mb-2">
+                    <i class="fa fa-arrow-left mr-2" aria-hidden="true"></i>{{ __('Back') }}
+                </a>
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <div class="avatar-circle bg-primary text-white mr-3 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; border-radius: 50%;">
