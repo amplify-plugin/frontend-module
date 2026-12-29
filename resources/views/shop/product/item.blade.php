@@ -1,6 +1,6 @@
 @if($productView =='list')
     <x-product.main-image :product="$product" :seo-path="$seoPath" :wrap-link="true">
-        @if(!$product->in_stock)
+        @if($product->in_stock)
             <div class="product-badge product-start text-white bg-success"
                  data-toggle="tooltip" title="Inventory Status">
                 <i class="icon-circle-check" style="margin-top: -3px"></i> In Stock
@@ -50,10 +50,10 @@
                 </a>
             @endif
 
-            @if(!empty($product->qty_interval) && $product->qty_interval > 1)
+            @if(!empty($product->pack_size) && $product->pack_size > 1)
                 <a href="#" class="tag"
                    data-toggle="tooltip" title="Pack Size">
-                    {{ number_format($product->qty_interval) }}/Pack
+                    {{ number_format($product->pack_size) }}/Pack
                 </a>
             @endif
 
@@ -91,7 +91,7 @@
     </div>
 @else
     <x-product.main-image :product="$product" :seo-path="$seoPath" :wrap-link="true">
-        @if(!$product->in_stock)
+        @if($product->in_stock)
             <div class="product-badge product-start text-white bg-success"
                  data-toggle="tooltip" title="Inventory Status">
                 <i class="icon-circle-check" style="margin-top: -3px"></i> In Stock
@@ -136,10 +136,10 @@
             </a>
         @endif
 
-        @if(!empty($product->qty_interval) && $product->qty_interval > 1)
+        @if(!empty($product->pack_size) && $product->pack_size > 1)
             <a href="#" class="tag"
                data-toggle="tooltip" title="Pack Size">
-                {{ number_format($product->qty_interval) }}/Pack
+                {{ number_format($product->pack_size) }}/Pack
             </a>
         @endif
     </div>

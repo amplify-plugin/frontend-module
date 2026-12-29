@@ -12,6 +12,7 @@ use Amplify\System\Helpers\UtilityHelper;
 use Amplify\System\Sayt\Classes\ItemRow;
 use Amplify\System\Sayt\Facade\Sayt;
 use ErrorException;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controller;
@@ -26,14 +27,15 @@ class ProductDetailController extends Controller
      * This method handle the product detail and page to render
      *
      * @throws ErrorException
+     * @throws BindingResolutionException
      */
     public function __invoke(string $identifier, ?string $slug = null): string
     {
-        abort_unless(! customer_check() || customer(true)->can('shop.browse'), 403);
+        abort_unless(!customer_check() || customer(true)->can('shop.browse'), 403);
 
         $product = store()->productModel;
 
-        if (! $product) {
+        if (!$product) {
             abort(404, __(config('amplify.messages.product_unavailable',
                 'Product is not available on our website.'), [
                 'code' => $identifier,
@@ -48,25 +50,18 @@ class ProductDetailController extends Controller
             app(RecentlyViewedProductService::class)->record($productId, customer(true));
         }
 
-        try {
+        $eaKey = $product instanceof ItemRow ? $product->Amplify_Id : $product->id;
 
-            $eaKey = $product instanceof ItemRow ? $product->Amplify_Id : $product->id;
+        store()->eaProductDetail = Sayt::storeProductDetail(
+            $eaKey,
+            $this->resolveProductDetailSeoPath($product),
+            ['return_skus' => request('return_skus', false)]
+        );
 
-            store()->eaProductDetail = Sayt::storeProductDetail(
-                $eaKey,
-                $this->resolveProductDetailSeoPath($product),
-                ['return_skus' => request('return_skus', false)]
-            );
+        $this->setProductPreviewPage($product instanceof Product ? $product : null);
+        $this->pushGuestRecentlyViewedTracking($productId);
 
-            $this->setProductPreviewPage($product instanceof Product ? $product : null);
-            $this->pushGuestRecentlyViewedTracking($productId);
-
-            return $this->render();
-        } catch (NotFoundHttpException $exception) {
-            throw $exception;
-        } catch (\Exception $exception) {
-            abort(500, $exception->getMessage());
-        }
+        return $this->render();
     }
 
     /**
@@ -91,14 +86,14 @@ class ProductDetailController extends Controller
     private function resolveRecentlyViewedProductId(mixed $product): int
     {
         if ($product instanceof ItemRow) {
-            return (int) ($product->Amplify_Id ?? 0);
+            return (int)($product->Amplify_Id ?? 0);
         }
 
         if ($product instanceof Product) {
-            return (int) ($product->getKey() ?: 0);
+            return (int)($product->getKey() ?: 0);
         }
 
-        return (int) (data_get($product, 'id') ?: data_get($product, 'Amplify_Id') ?: 0);
+        return (int)(data_get($product, 'id') ?: data_get($product, 'Amplify_Id') ?: 0);
     }
 
     /**
@@ -106,7 +101,7 @@ class ProductDetailController extends Controller
      */
     private function pushGuestRecentlyViewedTracking(int $productId): void
     {
-        if (customer_check() || ! config('amplify.recently_viewed.enabled', true) || $productId <= 0) {
+        if (customer_check() || !config('amplify.recently_viewed.enabled', true) || $productId <= 0) {
             return;
         }
 
@@ -137,8 +132,8 @@ JS, 'template-script');
     public function relatedProducts(Request $request, Product $product)
     {
         $dbProduct = $product;
-        $relationTypeIds = collect(explode(',', (string) $request->get('relation_type', '')))
-            ->map(fn ($id) => (int) trim($id))
+        $relationTypeIds = collect(explode(',', (string)$request->get('relation_type', '')))
+            ->map(fn($id) => (int)trim($id))
             ->filter()
             ->values();
 
@@ -156,7 +151,7 @@ JS, 'template-script');
 
         // Filter related product IDs from the already fetched relations
         $relatedIds = $relations
-            ->when($relationTypeIds->isNotEmpty(), fn ($c) => $c->whereIn('product_relationship_type_id', $relationTypeIds->all()))
+            ->when($relationTypeIds->isNotEmpty(), fn($c) => $c->whereIn('product_relationship_type_id', $relationTypeIds->all()))
             ->pluck('related_product_id')
             ->unique()
             ->values();
@@ -197,11 +192,11 @@ JS, 'template-script');
             $warehouseString = $warehouses->pluck('WarehouseNumber')->implode(',');
 
             $erpCustomer = ErpApi::getCustomerDetail();
-            if (! Str::contains($warehouseString, $erpCustomer->DefaultWarehouse)) {
+            if (!Str::contains($warehouseString, $erpCustomer->DefaultWarehouse)) {
                 $warehouseString = "$warehouseString,{$erpCustomer->DefaultWarehouse}";
             }
 
-            if (! empty($items)) {
+            if (!empty($items)) {
                 $priceAvailability = ErpApi::getProductPriceAvailability([
                     'items' => $items,
                     'warehouse' => $warehouseString,
@@ -232,7 +227,7 @@ JS, 'template-script');
                     $value = $item->pivot->attribute_value;
                     $value = UtilityHelper::isJson($value) ? json_decode($value, true)[config('app.locale')] ?? null : $value;
 
-                    return (object) [
+                    return (object)[
                         'name' => $item->name,
                         'value' => $value,
                     ];

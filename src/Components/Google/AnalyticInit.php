@@ -61,8 +61,8 @@ class AnalyticInit extends BaseComponent
         $type = $this->determineGooglePageType();
 
         $data = [
-            '@context' => 'https://schema.org',
-            '@type' => $type,
+            '@@context' => 'https://schema.org',
+            '@@type' => $type,
             '@id' => $this->determineGooglePageId($type),
             'name' => config('app.name'),
             'url' => request()->url(),

@@ -38,6 +38,14 @@ function handleCreateOrderList() {
     </div>
     <div class="column">
       <button type="button"
+              class="btn btn-outline-secondary"
+              style="margin-right: 12px;"
+              v-if="store.activeStep === 'payment' && store.canSkipPayment"
+              @click.prevent="store.skipPayment()">
+        <span class="hidden-xs-down">Skip Payment&nbsp;</span>
+        <i class="icon-arrow-right"></i>
+      </button>
+      <button type="button"
               id="submit"
               :class="{'btn': true, 'btn-primary': !store.isLastStep, 'btn-success' : store.isLastStep, 'disabled': store.newShipping }"
               @click.prevent="store.goNext()">

@@ -3,6 +3,7 @@
 namespace Amplify\Frontend\Components\Shop;
 
 use Amplify\ErpApi\Facades\ErpApi;
+use Amplify\ErpApi\Wrappers\ProductPriceAvailability;
 use Amplify\Frontend\Abstracts\BaseComponent;
 use Amplify\Frontend\Http\Controllers\DynamicPageLoadController;
 use Amplify\System\Backend\Enums\ProductAvailabilityEnum;
@@ -83,6 +84,8 @@ class ProductDetail extends BaseComponent
 
         $warehouses = ErpApi::getWarehouses([['enabled', '=', true]]);
 
+        $erpCustomer = null;
+
         if (customer_check() || config('amplify.basic.enable_guest_pricing')) {
 
             $erpCustomer = ErpApi::getCustomerDetail();
@@ -106,6 +109,19 @@ class ProductDetail extends BaseComponent
 
             $Product->ERP = $filteredPriceAvailability->isNotEmpty() ? $filteredPriceAvailability->first() : $priceAvailability->first();
 
+        } else {
+
+            $Product->ERP = new ProductPriceAvailability($dbProduct->toArray());
+
+            $Product->ERP->Price = $dbProduct->msrp;
+            $Product->ERP->ListPrice = $dbProduct->msrp;
+            $Product->ERP->StandardPrice = $dbProduct->msrp;
+            $Product->ERP->ExtendedPrice = $dbProduct->selling_price;
+
+            $Product->min_order_qty = $dbProduct->min_order_qty;
+            $Product->qty_interval = $dbProduct->qty_interval;
+            $Product->pack_size = $dbProduct->pack_size;
+            $Product->allow_back_order = $dbProduct->allow_back_order ?? false;
         }
 
         $orderList = $this->productExistOnFavorite($Product->Amplify_Id);
@@ -116,6 +132,7 @@ class ProductDetail extends BaseComponent
         $Product->brand_name = $dbProduct->brand_name;
         $Product->min_order_qty = $Product->ERP->MinOrderQuantity ?? $dbProduct->min_order_qty;
         $Product->qty_interval = $Product->ERP->QuantityInterval ?? $dbProduct->qty_interval;
+        $Product->pack_size = $Product->ERP->PackSize ?? $dbProduct->pack_size;
         $Product->allow_back_order = $Product->ERP->AllowBackOrder ?? $dbProduct->allow_back_order ?? false;
 //        $Product->default_document = $dbProduct->default_document_type ?? null;
         $Product->assembled = $dbProduct->vendornum == 3160;
@@ -129,10 +146,14 @@ class ProductDetail extends BaseComponent
 
         store()->offsetSet('productPaginate', [$Product]);
 
+        $eaAttributes = $easSearchData->hasAttributes() ? $easSearchData->getAttributes() : [];
+
+
+
         return view('widget::shop.product-detail', [
             'product' => $Product,
             'customer' => $erpCustomer,
-            'eaAttributes' => $easSearchData->hasAttributes() ? $easSearchData->getAttributes() : [],
+            'eaAttributes' => $eaAttributes,
         ]);
     }
 
@@ -186,6 +207,19 @@ class ProductDetail extends BaseComponent
     public function addToCartBtnLabel(): string
     {
         return $this->cartButtonLabel ?? 'Add To Cart';
+    }
+
+    public function canAddToCart($product): bool
+    {
+        if (! customer_check()) {
+            return (bool) config('amplify.frontend.guest_add_to_cart', false);
+        }
+
+        if (haveAnyPermissions(['cart.add'])) {
+            return true;
+        }
+
+        return false;
     }
 
     public function showSkuTable()

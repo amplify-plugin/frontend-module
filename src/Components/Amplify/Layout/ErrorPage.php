@@ -14,20 +14,12 @@ use Illuminate\Contracts\View\View;
 class ErrorPage extends BaseComponent
 {
     use HasDynamicPage {
-        render as dynamicRender;
+        render as renderPage;
     }
 
-    public function __construct(public string $pageTitle)
+    public function __construct(public string $errorNumber = '500')
     {
         parent::__construct();
-    }
-
-    /**
-     * Whether the component should be rendered
-     */
-    public function shouldRender(): bool
-    {
-        return true;
     }
 
     /**
@@ -35,20 +27,20 @@ class ErrorPage extends BaseComponent
      */
     public function render(): View|Closure|string
     {
-        return function (array $data) {
-
+        return function ($data) {
             store()->dynamicPageModel = new Page([
                 'styles' => '',
                 'content' => (string) $data['slot'],
                 'meta_tags' => [],
                 'has_footer' => true,
-                'name' => $this->pageTitle,
+                'name' => error_title($this->errorNumber),
                 'page_type' => 'static',
                 'created_at' => now(),
                 'updated_at' => now(),
+                'error' => true,
             ]);
 
-            return $this->dynamicRender();
+            return $this->renderPage();
         };
     }
 }

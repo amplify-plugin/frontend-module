@@ -52,5 +52,11 @@ export default {
         }
 
         return labels[this.payment.method] ?? null;
+    },
+
+    // Skip is offered only when the customer is not credit card only
+    // (ERP flag 'Y' or the database flag would both make this false).
+    canSkipPayment() {
+        return !this.creditCardOnly;
     }
 }

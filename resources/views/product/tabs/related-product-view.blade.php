@@ -9,13 +9,13 @@
                     @endphp
                     <div class="form-check form-check-inline">
                         <input
-                                class="form-check-input relation-type-radio"
-                                type="radio"
-                                name="relation_type"
-                                id="relation_type_{{ $rt->id }}"
-                                value="{{ $rt->id }}"
-                                data-url="{{ route('frontend.shop.relatedProducts', ['product' => $product->id, 'relation_type'=> $rt->id]) }}"
-                                @checked($active)>
+                            class="form-check-input relation-type-radio"
+                            type="radio"
+                            name="relation_type"
+                            id="relation_type_{{ $rt->id }}"
+                            value="{{ $rt->id }}"
+                            data-url="{{ route('frontend.shop.relatedProducts', ['product' => $product->id, 'relation_type'=> $rt->id]) }}"
+                            @checked($active)>
                         <label class="form-check-label fs-16 text-black" for="relation_type_{{ $rt->id }}">
                             {{ $rt->name }}
                         </label>
@@ -25,9 +25,7 @@
         </div>
     @endif
 
-    @empty($relatedProducts)
-
-    @else
+    @if(!empty($relatedProducts))
         <ul class="related-products list-group-flush pl-0"
             style="max-height: 500px; overflow-y: auto; padding-right: 10px;">
             @foreach ($relatedProducts as $rp)
@@ -35,18 +33,19 @@
                 <li class="product-sku-item list-group-item">
                     <div class="w-100 d-flex  align-items-sm-center gap-3 flex-column flex-sm-row">
                         <a class="product-img" href="{{ frontendSingleProductURL($rp ?? '#') }}"
-                             style="height: 105px; width: 120px; border-radius: 8px; padding: 8px;">
-                            <img src="{{ $rp?->productImage?->main ?? asset(config('amplify.frontend.fallback_image_path')) }}"
-                                 alt="Product"
-                                 style="height: 100%; width: 100%; object-fit: contain;">
+                           style="height: 105px; width: 120px; border-radius: 8px; padding: 8px;">
+                            <img
+                                src="{{ $rp?->productImage?->main ?? asset(config('amplify.frontend.fallback_image_path')) }}"
+                                alt="Product"
+                                style="height: 100%; width: 100%; object-fit: contain;">
                         </a>
                         <div class="product-info">
                             <a href="{{ frontendSingleProductURL($rp ?? '#') }}"
                                target="_blank" class="text-decoration-none">
                                 <x-product.item-number
-                                        :product="$product" format="{product_code}"
-                                        element="strong"
-                                        class="text-primary"/>
+                                    :product="$rp" format="{product_code}"
+                                    element="strong"
+                                    class="text-primary"/>
                             </a>
                             <div class="mb-2 font-roboto" style="max-width: 700px;">
                                 <a href="{{ frontendSingleProductURL($rp ?? '#') }}" target="_blank"
@@ -66,7 +65,8 @@
                                 <div class="spec-column" style="min-width:180px;">
                                     @foreach($first as $s)
                                         <div class="text-nowrap">{{ $s->name ?? ($s['name'] ?? '') }} :</div>
-                                        <strong class="font-roboto text-nowrap">{{ $s->value ?? ($s['value'] ?? '') }}</strong>
+                                        <strong
+                                            class="font-roboto text-nowrap">{{ $s->value ?? ($s['value'] ?? '') }}</strong>
                                     @endforeach
                                 </div>
 
@@ -74,13 +74,14 @@
                                 <div class="spec-column" style="min-width:180px;">
                                     @foreach($second as $s)
                                         <div class="text-nowrap">{{ $s->name ?? ($s['name'] ?? '') }} :</div>
-                                        <strong class="font-roboto text-nowrap">{{ $s->value ?? ($s['value'] ?? '') }}</strong>
+                                        <strong
+                                            class="font-roboto text-nowrap">{{ $s->value ?? ($s['value'] ?? '') }}</strong>
                                     @endforeach
                                 </div>
 
                                 {{--                            availability / price column (always rendered in third position)--}}
                                 <div class="spec-column" style="min-width:200px;">
-                                    <div class="text-nowrap">Available Qyt :</div>
+                                    <div class="text-nowrap">Available:</div>
                                     <div class="font-roboto text-nowrap">
                                         @if ($rp->assembled)
                                             Assembled Item
@@ -100,7 +101,9 @@
                             </div>
                         </div>
                         <div class="product-buttons">
-                            <x-product.quick-action :product="$product" class="d-grid gap-2"/>
+                            <x-product.quick-action :product="$rp"
+                                                    :allow-add-to-cart="customer_check() ? haveAnyPermissions(['cart.add']) : (bool) config('amplify.frontend.guest_add_to_cart')"
+                                                    class="d-grid gap-2"/>
                         </div>
                     </div>
 
@@ -126,5 +129,5 @@
                 {{ $relatedProducts->withQueryString()->links() }}
             </div>
         @endif
-    @endempty
+    @endif
 </div>

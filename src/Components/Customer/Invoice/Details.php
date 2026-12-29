@@ -2,6 +2,7 @@
 
 namespace Amplify\Frontend\Components\Customer\Invoice;
 
+use Amplify\ErpApi\Facades\ErpApi;
 use Amplify\Frontend\Abstracts\BaseComponent;
 use Closure;
 use Illuminate\Contracts\View\View;
@@ -15,8 +16,6 @@ class Details extends BaseComponent
      * @var array
      */
     public $options;
-
-    private $component;
 
     /**
      * Create a new component instance.
@@ -43,14 +42,21 @@ class Details extends BaseComponent
      */
     public function render(): View|Closure|string
     {
-        $class = match (config('amplify.client_code')) {
-            default => \Amplify\Frontend\Components\Client\Demo\Invoice\Details::class,
-        };
-        $this->component = new $class;
+        $invoiceId = request('invoice');
 
-        $this->component->attributes = $this->attributes;
+        $invoiceDetail = ErpApi::getInvoiceDetail([
+            'invoice_number' => $invoiceId,
+            'invoice_suffix' => request('suffix', 0),
+        ]);
 
-        return $this->component->render();
+        if (! $invoiceDetail->InvoiceDetail || $invoiceDetail->InvoiceNumber != $invoiceId) {
+            abort(404, 'Invoice Not Found');
+        }
 
+        $invoice = $invoiceDetail->InvoiceDetail->first();
+
+        return view('widget::customer.invoice.details', [
+            'invoice' => $invoice,
+        ]);
     }
 }

@@ -612,6 +612,17 @@ return [
         '@nestedItems' => [],
         'description' => '',
     ],
+    Components\Customer\SelectCustomer::class => [
+        'name' => 'customer.select-customer',
+        'reserved' => true,
+        'internal' => false,
+        '@inside' => null,
+        '@client' => null,
+        'model' => [],
+        '@attributes' => [],
+        '@nestedItems' => [],
+        'description' => 'Customer selection widget for contacts assigned to a customer group',
+    ],
     Components\Customer\SwitchAccount::class => [
         'name' => 'customer.switch-account',
         'reserved' => true,

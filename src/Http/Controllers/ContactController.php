@@ -133,6 +133,12 @@ class ContactController extends Controller
 
         event(new ContactLoggedIn($contact, null, $initiatedBy));
 
+        if (CustomerSelectionController::needsCustomerSelection($contact)) {
+            return redirect()
+                ->route('frontend.customer-selection.index')
+                ->with('warning', __('Please select a customer to continue.'));
+        }
+
         return redirect()->intended(CustomerHelper::afterLoggedRedirectTo());
     }
 }

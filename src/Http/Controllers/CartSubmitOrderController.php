@@ -92,7 +92,7 @@ class CartSubmitOrderController extends Controller
             $order->shipping_number = $request->input('shipping_number');
             // ===========================================
 
-            if ($customerDetails->CreditCardOnly == 'Y') {
+            if (credit_card_only_customer()) {
                 $order->order_status = 'Payment Pending';
             } elseif ($this->checkCustomerOrderLimit($order->total_amount)) {
                 $order->order_status = 'Approved';

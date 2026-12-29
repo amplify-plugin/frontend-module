@@ -3,10 +3,13 @@
 namespace Amplify\Frontend\Http\Controllers\Checkout;
 
 use Amplify\ErpApi\Facades\ErpApi;
+use Amplify\Frontend\Http\Middlewares\EnsureCustomerSelected;
 use Amplify\Frontend\Http\Requests\CheckoutRequest;
 use Amplify\Frontend\Traits\HasDynamicPage;
 use Amplify\System\Backend\Models\CustomerOrder;
+use Amplify\System\Backend\Models\Event;
 use Amplify\System\Contexts\CheckoutContext;
+use Amplify\System\Factories\NotificationFactory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Pipeline\Pipeline;
 use Illuminate\Routing\Controller;
@@ -20,27 +23,27 @@ class StoreController extends Controller
     {
         if (!config('amplify.frontend.guest_checkout')) {
 
-            $this->middleware('customers');
+            $this->middleware(['customers', EnsureCustomerSelected::class]);
         }
     }
 
-    public function __invoke(CheckoutRequest $request): JsonResponse
+    public function __invoke(CheckoutRequest $checkoutRequest): JsonResponse
     {
         try {
             /**
              * @var CheckoutContext $context
              */
             $context = app(Pipeline::class)
-                ->send(new CheckoutContext($request->validated()))
+                ->send(new CheckoutContext($checkoutRequest->validated()))
                 ->through(config('amplify.checkout_pipeline', []))
-                ->then(function (CheckoutContext $context) {
-                    return $context;
-                });
+                ->thenReturn();
 
             $order = $context->resolved['order']->fresh();
             $order->load(['orderLines', 'orderLines.warehouse', 'orderLines.product', 'orderNotes']);
             $orderInfo = $order->toArray();
-            $orderInfo['credentials'] = $context->payload['payment']['credentials'];
+            // Laravel drops empty nested arrays from validated() data, so an
+            // on-account/skipped payment legitimately has no credentials key.
+            $orderInfo['credentials'] = $context->payload['payment']['credentials'] ?? [];
 
             $response = null;
 
@@ -80,6 +83,26 @@ class StoreController extends Controller
                     'order_number' => null,
                 ]);
             }
+
+            if($checkoutRequest->input('checkout.channel') == 'web') {
+                $cart = getCart();
+                $cart->update(['status' => false]);
+            }
+
+            $eventCode = match ($orderType) {
+                'order' => Event::ORDER_RECEIVED,
+                'quotation' => Event::QUOTATION_RECEIVED,
+                'draft' => Event::DRAFT_RECEIVED,
+                default => null,
+            };
+
+            NotificationFactory::call($eventCode, [
+                'order_id' => $order->id,
+                'customer_id' => $order->customer_id,
+                'guest_customer_email' => $order->email,
+                'guest_customer_name' => $order->customer_name,
+                'contact_id' => $order->contact_id,
+            ]);
 
             return $this->apiResponse(true, "Thank you for your {$orderType}. Your {$orderType} number is {$response->OrderNumber}.", 200, [
                 'redirect_to' => match ($orderType) {

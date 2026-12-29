@@ -3,7 +3,7 @@
 
         <x-product.product-gallery class="col-md-4 col-12" :image="$product?->product_image">
             <x-slot:before>
-                @if(!$product->in_stock)
+                @if($product->in_stock)
                     <div class="product-badge product-start text-white bg-success"
                          data-toggle="tooltip" title="Inventory Status">
                         <i class="icon-circle-check" style="margin-top: -3px"></i> In Stock
@@ -23,26 +23,26 @@
                     <h3 class="product-title">{{ $product->Product_Name ?? '' }}</h3>
                 </div>
                 <x-product-manufacture-image
-                        :product="$product"
-                        class="tag"
-                        title="Brand"
-                        attribute="Brands"
-                        data-toggle="tooltip"/>
+                    :product="$product"
+                    class="tag"
+                    title="Brand"
+                    attribute="Brands"
+                    data-toggle="tooltip"/>
             </div>
             <x-product.price
-                    element="div"
-                    class="w-100 product-price d-flex"
-                    :product="$product"
-                    :value="$product->ERP?->Price"
-                    :uom="$product->ERP?->UnitOfMeasure ?? 'EA'"
-                    :std-price="$product->Msrp?->toFloat()"/>
+                element="div"
+                class="w-100 product-price d-flex"
+                :product="$product"
+                :value="$product->ERP?->Price"
+                :uom="$product->ERP?->UnitOfMeasure ?? 'EA'"
+                :std-price="$product->Msrp?->toFloat()"/>
 
             <div class="widget-tags mb-2">
                 @if($product->total_quantity_available > 1)
                     <x-product.availability
-                            :product="$product" :value="$product->total_quantity_available"
-                            data-toggle="tooltip" title="Quantity Available"
-                            element="a" class="tag">
+                        :product="$product" :value="$product->total_quantity_available"
+                        data-toggle="tooltip" title="Quantity Available"
+                        element="a" class="tag">
                         <x-slot:prefix>
                             <i class="icon-layers font-weight-bold" style="margin-top: -3px"></i>
                         </x-slot:prefix>
@@ -64,10 +64,10 @@
                     </a>
                 @endif
 
-                @if(!empty($product->qty_interval) &&$product->qty_interval > 1)
+                @if(!empty($product->pack_size) &&$product->pack_size > 1)
                     <a href="#" class="tag"
                        data-toggle="tooltip" title="Pack Size">
-                        {{ number_format($product->qty_interval) }}/Pack
+                        {{ number_format($product->pack_size) }}/Pack
                     </a>
                 @endif
 
@@ -80,11 +80,7 @@
                 @endif
             </div>
 
-            @if(!empty($product->ship_restriction))
-                <p class="mb-2">
-                    {!! $product->ship_restriction ?? '' !!}
-                </p>
-            @endif
+            <p @class(['d-none' => empty($product->ship_restriction), 'mb-2']) >{!! $product->ship_restriction ?? '' !!}</p>
 
             <x-product.short-description :content="$product->short_description ?? ''" :lines="3" class="py-2"/>
 
@@ -108,39 +104,38 @@
 
             {!! $middle ?? null !!}
 
-            <div class="d-grid d-md-flex justify-content-end gap-2 product-card border-0 p-0">
-                @if(!empty($product->ERP->FutureReceiptDetails))
-
+            <div class="d-grid d-md-flex justify-content-end gap-2 product-card border-0 p-0 align-items-baseline">
+                @if($product->ERP?->QtyBreakExist)
                     <table class="table table-bordered table-hover table-sm">
                         <thead>
                         <tr>
-                            <th colspan="2" class="text-center">Future Availability</th>
-                        </tr>
-                        <tr>
-                            <th>Date</th>
-                            <th>Available By Date</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
                         </tr>
                         </thead>
                         <tbody>
-                        @foreach($product->ERP->FutureReceiptDetails as $entry)
-                            <tr>
-                                <th>{{ \Carbon\CarbonImmutable::parse($entry['schDeliveryDate'])->format('d M Y') }}</th>
-                                <td class="text-center">{{ $entry['openQty'] ?? null }}</td>
-                            </tr>
+                        @foreach(range(1,9) as $entry)
+                            @php $qtyKey = "QtyBreak_{$entry}"; $priceKey = "QtyPrice_{$entry}";@endphp
+                            @if(!empty($product->ERP?->{$qtyKey}))
+                                <tr>
+                                    <th>{{ $product->ERP?->{$qtyKey} }}</th>
+                                    <td class="text-right">{{ currency_format($product->ERP?->{$priceKey}) }}</td>
+                                </tr>
+                            @endif
                         @endforeach
                         </tbody>
                     </table>
                 @endif
                 <div class="product-buttons">
-                    <x-product.quick-action :product="$product"/>
+                    <x-product.quick-action :product="$product" :allow-add-to-cart="$canAddToCart($product)"/>
                 </div>
             </div>
 
             {!! $after ?? null !!}
         </div>
-    </div>
-    <x-product.information-tabs
-            class="w-100 mt-3"
+
+        <x-product.information-tabs
+            class="col-12 mt-3"
             :product="$product"
             :header-class="''"
             :tabs="[
@@ -151,4 +146,5 @@
                 'document',
                 'related-products' => ['label' => 'Related'],
             ]"/>
+    </div>
 </div>

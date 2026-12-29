@@ -102,7 +102,7 @@ if (!function_exists('safe_rich_html')) {
         }
 
         $root = $document->getElementById('safe-rich-html-root');
-        if (! $root instanceof DOMElement) {
+        if (! $root instanceof \DOMElement) {
             return $html;
         }
 
@@ -112,5 +112,62 @@ if (!function_exists('safe_rich_html')) {
         }
 
         return $output;
+    }
+}
+
+
+if (! function_exists('external_asset')) {
+    function external_asset($url): string
+    {
+        return str_replace('http://', '//', $url);
+    }
+}
+
+if (! function_exists('getTotalPriceOfItem')) {
+    function getTotalPriceOfItem($price, $qty)
+    {
+        $price = preg_replace('/[,$]/', '', $price);
+
+        return $price * $qty;
+    }
+}
+
+if (! function_exists('customerCartUrl')) {
+    function customerCartUrl(): string
+    {
+        // if found in cache return it
+        $cartSlug = cache()->get('customerCartUrl');
+        if (! empty($cartSlug)) {
+            return route('dynamic-page', $cartSlug);
+        }
+
+        $loginPage = \Amplify\System\Cms\Models\Page::where('page_type', 'cart_page')->first();
+        if (! empty($loginPage)) {
+            cache()->add('customerCartUrl', $loginPage->slug, now()->addMonths(1));
+
+            return route('dynamic-page', $loginPage->slug);
+        } else {
+            return '#';
+        }
+    }
+}
+
+if (! function_exists('error_title')) {
+    function error_title(string $error): string
+    {
+        return trans(match ($error) {
+            '400' => 'Bad Request',
+            '401' => 'Unauthorized',
+            '402' => 'Payment Required',
+            '403' => 'Access Forbidden',
+            '404' => 'Not Found',
+            '405' => 'Method Not Allowed',
+            '408' => 'Request Time-out',
+            '419' => 'Page Expired',
+            '429' => 'Too Many Requests',
+            '500' => 'Internal Server Error',
+            '503' => 'Service Unavailable',
+            default => "Error {$error}"
+        });
     }
 }
