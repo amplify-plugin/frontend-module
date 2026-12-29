@@ -49,7 +49,7 @@ class AnalyticInit extends BaseComponent
     public function render(): View|\Closure|string
     {
 
-        if (!empty($tag_manager_id)) {
+        if (!empty($this->tag_manager_id)) {
             $this->pageAnalyticDataForGA();
         }
 
