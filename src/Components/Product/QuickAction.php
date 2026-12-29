@@ -25,6 +25,7 @@ class QuickAction extends BaseComponent
                                 public bool            $allowSkuQuickOrder = false,
                                 public bool            $orderList = true,
                                 public bool            $allowAddToCart = true,
+                                public bool            $allowChoseWarehouse = true,
                                 public string          $productView = 'single')
     {
         parent::__construct();

@@ -12,7 +12,11 @@
     @else
         @if($allowAddToCart)
             {{ $slot ?? '' }}
+
+            @includeWhen($allowChoseWarehouse && $product->ERP?->Warehouses?->isNotEmpty(), 'widget::product.view.warehouse-selection')
+
             <x-cart.quantity-update :product="$product" :index="$index"/>
+
             <button
                     data-warehouse="{{ $defaultWarehouse }}"
                     onclick="Amplify.addSingleItemToCart(this, '#cart-item-{{$index}}', {{ json_encode($extras) }})"
